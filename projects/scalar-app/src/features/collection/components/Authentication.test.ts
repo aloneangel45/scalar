@@ -117,6 +117,37 @@ const mountWithProps = (
   }
 }
 
+it('uses the selected Path Item server when configuring operation authentication', () => {
+  const document = {
+    ...baseDocument,
+    paths: {
+      '/pets': {
+        ...baseDocument.paths['/pets'],
+        servers: [{ url: 'https://first.example.com' }, { url: 'https://sandbox.example.com' }],
+        'x-scalar-selected-server': 'https://sandbox.example.com',
+      },
+    },
+  }
+  const { wrapper } = mountWithProps({ document, collectionType: 'operation', path: '/pets' })
+
+  expect(wrapper.getComponent(AuthSelector).props('server')?.url).toBe('https://sandbox.example.com')
+  expect(document['x-scalar-selected-server']).toBe('https://api.example.com')
+})
+
+it('leaves the document server choice intact when an operation has a matching relative server', () => {
+  const document = {
+    ...baseDocument,
+    'x-scalar-original-source-url': 'https://api.example.com/openapi.json',
+    'x-scalar-selected-server': 'https://api.example.com/v1',
+    servers: [{ url: 'https://api.example.com/v1' }],
+    paths: { '/pets': { get: { ...baseDocument.paths['/pets'].get, servers: [{ url: '/v1' }] } } },
+  }
+  const { wrapper } = mountWithProps({ document, collectionType: 'operation', path: '/pets' })
+
+  expect(wrapper.getComponent(AuthSelector).props('server')?.url).toBe('https://api.example.com/v1')
+  expect(document['x-scalar-selected-server']).toBe('https://api.example.com/v1')
+})
+
 describe('document collection', () => {
   it('does not show operation security toggle', () => {
     const { wrapper } = mountWithProps({ collectionType: 'document' })

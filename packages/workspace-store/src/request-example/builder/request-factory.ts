@@ -1,6 +1,5 @@
 import { canMethodHaveBody } from '@scalar/helpers/http/can-method-have-body'
 import { isHttpMethod } from '@scalar/helpers/http/is-http-method'
-import { replacePathVariables } from '@scalar/helpers/regex/replace-variables'
 import type { MultipartNaming } from '@scalar/types/api-reference'
 import { getResolvedRef } from '@scalar/workspace-store/helpers/get-resolved-ref'
 import type { XScalarEnvironment } from '@scalar/workspace-store/schemas/extensions/document/x-scalar-environments'
@@ -10,12 +9,12 @@ import type { OperationObject } from '@scalar/workspace-store/schemas/v3.2/stric
 
 import type { ReservedPathParameter } from '@/helpers/encode-path-parameter'
 import { type QuerystringParameter, getQuerystringParameter } from '@/helpers/querystring-parameter'
-import { getServerVariables } from '@/request-example/builder/helpers/get-server-variables'
 import {
   type BuildRequestSecurityResult,
   buildRequestSecurity,
 } from '@/request-example/builder/security/build-request-security'
 import type { SecuritySchemeObjectSecret } from '@/request-example/builder/security/secret-types'
+import { type ServerProcessingOptions, getServerUrlContext, resolveServerUrl } from '@/request-example/context/servers'
 import type { RequestExampleMeta } from '@/request-example/types'
 
 import { filterDisabledDefaultHeaders } from '../context/headers'
@@ -92,12 +91,14 @@ export type RequestFactory = {
   /** Invalid active cookie declarations, retained for previews and reported before sending. */
   cookieErrors?: string[]
   /**
-   * The base API server URL prior to environment or server variable substitution.
+   * The base API server URL before environment variable substitution.
    * May still contain placeholders such as `{version}` or `{region}`.
    *
    * @example "https://api.example.com/{version}"
    */
   baseUrl: string
+  /** Base context for the generated server URL while it remains the request's base URL. */
+  serverUrlContext?: { template: string; options: ServerProcessingOptions }
 
   /**
    * Path-related properties for the request.
@@ -287,8 +288,8 @@ export const requestFactory = ({
   }
 
   /** Combine the server url, path and url params into a single url */
-  const serverVariables = getServerVariables(server)
-  const baseUrl = replacePathVariables(server?.url ?? '', serverVariables)
+  const baseUrl = resolveServerUrl(server)
+  const serverUrlContext = getServerUrlContext(server)
 
   const globalCookieFilter = operation['x-scalar-disable-parameters']?.['global-cookies']?.[exampleName] ?? {}
 
@@ -312,6 +313,7 @@ export const requestFactory = ({
   const request: RequestFactory = {
     ...(params.cookieErrors ? { cookieErrors: params.cookieErrors } : {}),
     baseUrl,
+    ...(serverUrlContext ? { serverUrlContext: { template: baseUrl, options: serverUrlContext } } : {}),
     proxyUrl,
     path: {
       variables: params.pathVariables,
