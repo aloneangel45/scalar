@@ -9,6 +9,18 @@
   on every release - edits made directly here will be overwritten.
 -->
 
+## 1.85.1 (2026-11-27)
+
+### Response schema links now preserve media types and dynamic references resolve correctly
+
+This release fixes two issues with schema rendering and navigation. Links copied from response properties now preserve the selected media type (like XML), and JSON Schema dynamic references now resolve properly across external resources.
+
+- Response property links now restore the correct media type when clicked, so copying a link from an XML schema opens XML instead of switching to JSON.
+- JSON Schema dynamic references now resolve using their lexical resource and bind to the outermost matching anchor, fixing unresolved fields in response schemas.
+- Schema examples for JSON and XML now share the same dynamic reference bindings, ensuring consistent rendering across media types.
+
+[Read full release notes](https://github.com/scalar/scalar/blob/main/packages/api-reference/CHANGELOG.md#1851)
+
 ## 1.85.0 (2026-11-26)
 
 ### Control available HTTP clients and switch to system fonts

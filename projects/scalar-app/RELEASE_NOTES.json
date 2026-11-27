@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.1.58",
+    "date": "2026-11-27",
+    "title": "Polish and bug fixes shipped",
+    "content": [
+      {
+        "type": "href",
+        "href": "https://github.com/scalar/scalar/blob/main/projects/scalar-app/CHANGELOG.md#1158",
+        "label": "Read full release notes"
+      }
+    ]
+  },
+  {
     "version": "1.1.57",
     "date": "2026-11-26",
     "title": "System fonts, refreshed theme palettes, and HTTP client filtering",

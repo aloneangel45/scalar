@@ -9,6 +9,12 @@
   on every release - edits made directly here will be overwritten.
 -->
 
+## 1.1.58 (2026-11-27)
+
+### Polish and bug fixes shipped
+
+[Read full release notes](https://github.com/scalar/scalar/blob/main/projects/scalar-app/CHANGELOG.md#1158)
+
 ## 1.1.57 (2026-11-26)
 
 ### System fonts, refreshed theme palettes, and HTTP client filtering

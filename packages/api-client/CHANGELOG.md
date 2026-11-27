@@ -1,5 +1,9 @@
 # @scalar/api-client
 
+## 3.29.3
+
+No changes in this release.
+
 ## 3.29.2
 
 ### Patch Changes
